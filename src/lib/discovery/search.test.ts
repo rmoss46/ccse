@@ -53,6 +53,15 @@ test("Brave results are capped, cleaned, and limited to web links", async () => 
 
   const failing = new BraveSearch("k", (async () => new Response("", { status: 429 })) as unknown as typeof fetch);
   assert.deepEqual(await failing.search("x"), { status: "failed", error: "The search service returned 429." });
+
+  const refused = new BraveSearch(
+    "k",
+    (async () => Response.json({ error: { code: "SUBSCRIPTION_TOKEN_INVALID", detail: "The provided subscription token is invalid." } }, { status: 422 })) as unknown as typeof fetch,
+  );
+  assert.deepEqual(await refused.search("x"), {
+    status: "failed",
+    error: "The search service returned 422 (SUBSCRIPTION_TOKEN_INVALID: The provided subscription token is invalid.).",
+  });
 });
 
 test("results already in the catalog or the review queue are flagged", () => {

@@ -113,7 +113,15 @@ export class BraveSearch implements SearchProvider {
         `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(query)}&count=${MAX_RESULTS}&safesearch=strict`,
         { headers: { Accept: "application/json", "X-Subscription-Token": this.apiKey }, signal: AbortSignal.timeout(10_000) },
       );
-      if (!res.ok) return { status: "failed", error: `The search service returned ${res.status}.` };
+      if (!res.ok) {
+        // Brave explains refusals in the body (e.g. SUBSCRIPTION_TOKEN_INVALID); show that, never the key.
+        let reason = "";
+        try {
+          const err = ((await res.json()) as { error?: { code?: string; detail?: string } }).error;
+          reason = [err?.code, err?.detail].filter(Boolean).join(": ").slice(0, 200);
+        } catch {}
+        return { status: "failed", error: `The search service returned ${res.status}${reason ? ` (${reason})` : ""}.` };
+      }
       const body = (await res.json()) as { web?: { results?: { title?: string; url?: string; description?: string }[] } };
       const hits: SearchHit[] = [];
       for (const r of body.web?.results ?? []) {
