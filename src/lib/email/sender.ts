@@ -176,7 +176,7 @@ export function smtpSettings(env: Env = process.env): SmtpSettings | null {
 /** Which provider would send, for the Admin status cards. Never exposes values. */
 export function emailProvider(env: Env = process.env): "smtp" | "resend" | null {
   if (smtpSettings(env)) return "smtp";
-  if (env.RESEND_API_KEY?.trim()) return "resend";
+  if ((env.RESEND_API_KEY?.trim() || env.RESEND_API?.trim())) return "resend";
   return null;
 }
 
@@ -191,7 +191,7 @@ export function emailFrom(env: Env = process.env): string {
 export function getEmailSender(env: Env = process.env): EmailSender {
   const smtp = smtpSettings(env);
   if (smtp) return new SmtpSender(smtp, emailFrom(env));
-  const key = env.RESEND_API_KEY?.trim();
+  const key = (env.RESEND_API_KEY?.trim() || env.RESEND_API?.trim());
   if (key) return new ResendSender(key, emailFrom(env));
   return new DisabledSender();
 }

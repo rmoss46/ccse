@@ -43,7 +43,9 @@ export function vercelSteps(...names: string[]): string[] {
   ];
 }
 
-const set = (env: Env, name: string) => !!env[name]?.trim();
+// NEXT_SUPABASE_ANON_KEY also counts as the public key; next.config.ts inlines it as NEXT_PUBLIC_SUPABASE_ANON_KEY.
+const set = (env: Env, name: string) =>
+  !!(env[name] || (name === "NEXT_PUBLIC_SUPABASE_ANON_KEY" ? env.NEXT_SUPABASE_ANON_KEY || (env === process.env ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY : undefined) : undefined))?.trim();
 
 export function envChecks(env: Env = process.env): Check[] {
   const checks: Check[] = [];

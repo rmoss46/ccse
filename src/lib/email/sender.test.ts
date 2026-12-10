@@ -110,3 +110,8 @@ test("after a server or login error the rest of the run fails fast; recipient er
   await badAddress.send(message);
   assert.equal(calls, 2);
 });
+
+test("RESEND_API is accepted as the Resend key name", () => {
+  assert.equal(emailProvider({ RESEND_API: "re_1" }), "resend");
+  assert.equal(getEmailSender({ RESEND_API: "re_1" }).provider, "resend");
+});

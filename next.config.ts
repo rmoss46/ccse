@@ -14,6 +14,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Accept NEXT_SUPABASE_ANON_KEY as the public Supabase key name; it is copied into NEXT_PUBLIC_SUPABASE_ANON_KEY at build time.
+  ...(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_SUPABASE_ANON_KEY ? { env: { NEXT_PUBLIC_SUPABASE_ANON_KEY: (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_SUPABASE_ANON_KEY) as string } } : {}),
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

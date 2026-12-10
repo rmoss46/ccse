@@ -263,3 +263,8 @@ test("NVIDIA: nothing to ask means no call", async () => {
   assert.deepEqual(await ai.extract({ ...request(), fields: [] }), { status: "ok", answers: [] });
   assert.equal(called, false);
 });
+
+test("NVIDIA_API is accepted as the NVIDIA key name", () => {
+  assert.equal(aiConfigured({ NVIDIA_API: "nvapi-x" }), true);
+  assert.equal(aiExtractorFromEnv({ NVIDIA_API: "nvapi-x" }).provider, "nvidia");
+});

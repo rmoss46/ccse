@@ -332,7 +332,7 @@ export class AnthropicExtractor implements AiExtractor {
 
 /** Vercel only allows letters, digits and underscores, but accept the hyphenated spelling too. */
 export function nvidiaKey(env: Record<string, string | undefined> = process.env): string | undefined {
-  return env.NVIDIA_API_KEY?.trim() || env["NVIDIA-API-KEY"]?.trim() || undefined;
+  return env.NVIDIA_API_KEY?.trim() || env["NVIDIA-API-KEY"]?.trim() || env.NVIDIA_API?.trim() || undefined;
 }
 
 export function aiConfigured(env: Record<string, string | undefined> = process.env): boolean {
